@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just Buy It Hub</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: #111;
+      color: #fff;
+    }
+    header {
+      background: #000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      color: #00aced;
+    }
+    nav a {
+      color: #fff;
+      margin: 0 1rem;
+      text-decoration: none;
+    }
+    nav a:hover {
+      color: #00aced;
+    }
+    .container {
+      padding: 2rem;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+    .product {
+      background: #222;
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .product img {
+      width: 100%;
+      border-radius: 10px;
+      height: 180px;
+      object-fit: cover;
+    }
+    button {
+      background: #00aced;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0084b4;
+    }
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #000;
+      margin-top: 2rem;
+    }
+    footer a {
+      color: #00aced;
+      margin: 0 0.5rem;
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Just Buy It Hub</h1>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#cart">Cart</a>
+    </nav>
+  </header>
+
+  <div class="container" id="content"></div>
+
+  <footer>
+    <p>Follow us on 
+      <a href="https://x.com/yourhandle" target="_blank">X</a> | 
+      <a href="https://instagram.com/yourhandle" target="_blank">Instagram</a> | 
+      <a href="https://facebook.com/yourpage" target="_blank">Facebook</a>
+    </p>
+  </footer>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: 'Twitter Account',
+        price: 5000,
+        image: 'https://upload.wikimedia.org/wikipedia/en/9/9f/Twitter_bird_logo_2012.svg'
+      },
+      {
+        id: 2,
+        name: 'Dating Facebook',
+        price: 20000,
+        image: 'https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg'
+      },
+      {
+        id: 3,
+        name: 'Instagram',
+        price: 10000,
+        image: 'https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png'
+      }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function saveCart() {
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function renderHome() {
+      document.getElementById('content').innerHTML = `
+        <h2>Welcome to Just Buy It Hub</h2>
+        <p>Your trusted place to buy social media accounts and more.</p>
+        <button onclick="location.hash='shop'">Shop Now</button>
+      `;
+    }
+
+    function renderShop() {
+      const items = PRODUCTS.map(p => `
+        <div class='product'>
+          <img src='${p.image}' alt='${p.name}'>
+          <h3>${p.name}</h3>
+          <p>₦${p.price.toLocaleString()}</p>
+          <button onclick='addToCart(${p.id})'>Add to Cart</button>
+        </div>
+      `).join('');
+      document.getElementById('content').innerHTML = `
+        <h2>Shop</h2>
+        <div class='products'>${items}</div>
+      `;
+    }
+
+    function renderCart() {
+      if (cart.length === 0) {
+        document.getElementById('content').innerHTML = '<h2>Your cart is empty.</h2>';
+        return;
+      }
+      let total = 0;
+      const items = cart.map(p => {
+        total += p.price;
+        return `<div>${p.name} - ₦${p.price.toLocaleString()}</div>`;
+      }).join('');
+      document.getElementById('content').innerHTML = `
+        <h2>Your Cart</h2>
+        ${items}
+        <p><strong>Total: ₦${total.toLocaleString()}</strong></p>
+        <button onclick='checkout()'>Checkout via WhatsApp</button>
+      `;
+    }
+
+    function addToCart(id) {
+      const product = PRODUCTS.find(p => p.id === id);
+      cart.push(product);
+      saveCart();
+      alert(`${product.name} added to cart!`);
+    }
+
+    function checkout() {
+      if (cart.length === 0) return;
+      const message = encodeURIComponent(
+        'Hello, I want to order:\n' +
+        cart.map(p => `- ${p.name} (₦${p.price.toLocaleString()})`).join('\n') +
+        `\nTotal: ₦${cart.reduce((a,b)=>a+b.price,0).toLocaleString()}`
+      );
+      window.open(`https://wa.me/2349070285997?text=${message}`, '_blank');
+    }
+
+    function router() {
+      const hash = location.hash.replace('#', '');
+      if (hash === 'shop') renderShop();
+      else if (hash === 'cart') renderCart();
+      else renderHome();
+    }
+
+    window.addEventListener('hashchange', router);
+    router();
+  </script>
+</body>
+</html>
